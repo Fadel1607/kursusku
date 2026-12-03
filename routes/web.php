@@ -7,11 +7,19 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-// Pertemuan 7: route home lewat controller
-Route::get('/', [HomeController::class, 'index'])
-    ->name('home');
+// Halaman publik
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// UAS: autentikasi (login, lupa password, reset password) - hanya untuk tamu
+// ======================================================
+// PUBLIC REGISTRATION (Visitor - tanpa login)
+// ======================================================
+Route::get('/daftar', [EnrollmentController::class, 'publicForm'])
+    ->name('registration.form');
+
+Route::post('/daftar', [EnrollmentController::class, 'publicStore'])
+    ->name('registration.store');
+
+// Auth (hanya untuk tamu)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
@@ -23,17 +31,17 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 });
 
-// UAS: logout (harus sedang login)
+// Logout
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// UAS: dashboard / profil hanya untuk yang sudah login
+// Dashboard (harus login)
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')
     ->name('dashboard');
 
-// Pertemuan 9: endpoint JSON dummy untuk Ajax (masih dipakai app.js)
+// Endpoint Ajax availability (tetap publik)
 Route::get('/courses/{course}/availability', function (int $course) {
     $availability = [
         1 => [
@@ -55,12 +63,27 @@ Route::get('/courses/{course}/availability', function (int $course) {
     return response()->json($availability[$course]);
 })->name('courses.availability');
 
-// Pertemuan 10-13: CRUD Course (search, filter, pagination)
-Route::resource('courses', CourseController::class);
+// ======================================================
+// AREA STAFF (Admin & Operator)
+// ======================================================
+Route::middleware(['auth', 'role:admin,operator'])->group(function () {
 
-// Pertemuan 12: Enrollment (index = laporan, create = form, store = simpan)
-Route::resource('enrollments', EnrollmentController::class)
-    ->only(['index', 'create', 'store']);
+    // Course (index, create, store, show, edit, update)
+    Route::resource('courses', CourseController::class)->except(['destroy']);
 
-// Link lama /pendaftaran diarahkan ke form baru
+    // Enrollment (untuk staff)
+    Route::resource('enrollments', EnrollmentController::class)
+        ->only(['index', 'create', 'store']);
+});
+
+// Hanya Admin yang boleh hapus Course & Enrollment
+Route::delete('/courses/{course}', [CourseController::class, 'destroy'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('courses.destroy');
+
+Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('enrollments.destroy');
+
+// Redirect lama
 Route::redirect('/pendaftaran', '/enrollments/create');

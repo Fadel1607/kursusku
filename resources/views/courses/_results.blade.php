@@ -36,15 +36,18 @@
                                     <a href="{{ route('courses.edit', $course) }}"
                                        class="btn btn-sm btn-outline-warning">Edit</a>
 
-                                    <form method="POST"
-                                          action="{{ route('courses.destroy', $course) }}"
-                                          onsubmit="return confirm('Hapus kursus ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                    {{-- Tombol Hapus hanya muncul untuk Admin --}}
+                                    @if(auth()->check() && auth()->user()->isAdmin())
+                                        <form method="POST"
+                                              action="{{ route('courses.destroy', $course) }}"
+                                              onsubmit="return confirm('Hapus kursus ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

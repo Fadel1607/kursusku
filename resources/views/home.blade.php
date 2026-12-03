@@ -15,7 +15,7 @@
             <p class="lead text-secondary">
                 Pilih kursus, cek ketersediaan kursi, lalu isi formulir pendaftaran.
             </p>
-            <a href="{{ route('enrollments.create') }}"
+            <a href="{{ route('registration.form') }}"
                class="btn btn-success">
                 Daftar Kursus
             </a>

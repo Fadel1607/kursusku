@@ -12,6 +12,7 @@ class Participant extends Model
         'name',
         'email',
         'phone',
+        'photo',
     ];
 
     public function enrollments(): HasMany
@@ -24,5 +25,16 @@ class Participant extends Model
         return $this->belongsToMany(Course::class, 'enrollments')
             ->withPivot('status')
             ->withTimestamps();
+    }
+
+    // Helper untuk menampilkan foto
+    public function getPhotoUrlAttribute(): string
+    {
+        if ($this->photo && file_exists(public_path('storage/' . $this->photo))) {
+            return asset('storage/' . $this->photo);
+        }
+
+        // Default avatar
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
     }
 }
