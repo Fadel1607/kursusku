@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
+use App\Support\CourseMedia;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class CourseController extends Controller
 {
@@ -17,17 +19,9 @@ class CourseController extends Controller
     {
         $search = trim((string) $request->query('q'));
         $status = trim((string) $request->query('status'));
-        $allowedStatuses = ['open', 'closed', 'draft'];
 
         $courses = Course::query()
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('code', 'like', "%{$search}%")
-                      ->orWhere('name', 'like', "%{$search}%");
-                });
-            })
-            ->when(in_array($status, $allowedStatuses, true),
-                fn ($query) => $query->where('status', $status))
+            ->filter($search, $status)
             ->orderBy('name')
             ->paginate(10)
             ->withQueryString();
@@ -46,7 +40,8 @@ class CourseController extends Controller
 
     public function store(StoreCourseRequest $request)
     {
-        Course::create($request->validated());
+        $data = $this->prepareCoursePayload($request, $request->validated());
+        Course::create($data);
 
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil ditambahkan.');
@@ -54,6 +49,8 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
+        $course->loadCount('enrollments');
+
         return view('courses.show', compact('course'));
     }
 
@@ -64,7 +61,8 @@ class CourseController extends Controller
 
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        $course->update($request->validated());
+        $data = $this->prepareCoursePayload($request, $request->validated(), $course);
+        $course->update($data);
 
         return to_route('courses.show', $course)
             ->with('success', 'Kursus berhasil diperbarui.');
@@ -72,9 +70,50 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        CourseMedia::delete($course->cover_path);
+        CourseMedia::delete($course->icon_path);
+        CourseMedia::delete($course->video_path);
+
         $course->delete();
 
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil dihapus.');
+    }
+
+    /**
+     * Proses upload/hapus cover, icon, dan video singkat kursus.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function prepareCoursePayload(Request $request, array $validated, ?Course $course = null): array
+    {
+        $payload = Arr::except($validated, [
+            'cover', 'icon', 'video', 'remove_cover', 'remove_icon', 'remove_video',
+        ]);
+
+        $mediaMap = [
+            'cover' => ['column' => 'cover_path', 'remove' => 'remove_cover', 'store' => [CourseMedia::class, 'storeCover']],
+            'icon'  => ['column' => 'icon_path',  'remove' => 'remove_icon',  'store' => [CourseMedia::class, 'storeIcon']],
+            'video' => ['column' => 'video_path', 'remove' => 'remove_video', 'store' => [CourseMedia::class, 'storeVideo']],
+        ];
+
+        foreach ($mediaMap as $input => $config) {
+            $column = $config['column'];
+            $currentPath = $course?->{$column};
+
+            if ($request->boolean($config['remove']) && ! $request->hasFile($input)) {
+                CourseMedia::delete($currentPath);
+                $payload[$column] = null;
+                continue;
+            }
+
+            if ($request->hasFile($input)) {
+                CourseMedia::delete($currentPath);
+                $payload[$column] = ($config['store'])($request->file($input));
+            }
+        }
+
+        return $payload;
     }
 }

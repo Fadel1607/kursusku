@@ -1,7 +1,9 @@
 import 'bootstrap';
 import $ from 'jquery';
+import Chart from 'chart.js/auto';
 
 window.$ = window.jQuery = $;
+window.Chart = Chart;
 
 // Cek sisa kursi via Ajax tanpa reload halaman
 $(document).on('change', '#course_id', function () {

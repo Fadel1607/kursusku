@@ -19,29 +19,35 @@
 
                 @auth
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
+                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active fw-semibold' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('courses.index') }}">Kursus</a>
+                        <a class="nav-link {{ request()->routeIs('courses.*') ? 'active fw-semibold' : '' }}" href="{{ route('courses.index') }}">Kursus</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('enrollments.create') }}">Pendaftaran</a>
+                        <a class="nav-link {{ request()->routeIs('participants.*') ? 'active fw-semibold' : '' }}" href="{{ route('participants.index') }}">Participant</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{{ route('enrollments.index') }}">Laporan</a>
+                        <a class="nav-link {{ request()->routeIs('enrollments.create') ? 'active fw-semibold' : '' }}" href="{{ route('enrollments.create') }}">Pendaftaran</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('enrollments.index') ? 'active fw-semibold' : '' }}" href="{{ route('enrollments.index') }}">Laporan</a>
                     </li>
 
                     @if(auth()->user()->isAdmin())
                         <li class="nav-item">
-                            <a class="nav-link" href="#">Akun Staff</a>
+                            <a class="nav-link {{ request()->routeIs('staff.*') ? 'active fw-semibold' : '' }}" href="{{ route('staff.index') }}">Akun Staff</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('audit-logs.*') ? 'active fw-semibold' : '' }}" href="{{ route('audit-logs.index') }}">Audit Log</a>
                         </li>
                     @endif
 
                     <li class="nav-item ms-lg-3 d-flex align-items-center gap-2">
-                        <span class="navbar-text text-white-50">
+                        <a class="navbar-text text-white-50 text-decoration-none" href="{{ route('profile.edit') }}" title="Profil Saya">
                             {{ auth()->user()->name }}
                             <small>({{ auth()->user()->role }})</small>
-                        </span>
+                        </a>
                         <form method="POST" action="{{ route('logout') }}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>

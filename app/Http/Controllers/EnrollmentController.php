@@ -13,13 +13,25 @@ class EnrollmentController extends Controller
     /**
      * Laporan enrollment (hanya staff)
      */
-    public function index()
+    public function index(Request $request)
     {
-        $enrollments = Enrollment::with(['participant', 'course'])
-            ->latest()
-            ->get();
+        $filters = [
+            'q'         => trim((string) $request->query('q')),
+            'course_id' => trim((string) $request->query('course_id')),
+            'status'    => trim((string) $request->query('status')),
+            'from'      => trim((string) $request->query('from')),
+            'to'        => trim((string) $request->query('to')),
+        ];
 
-        return view('enrollments.index', compact('enrollments'));
+        $enrollments = Enrollment::with(['participant', 'course'])
+            ->filter($filters)
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        $courses = Course::orderBy('name')->get(['id', 'code', 'name']);
+
+        return view('enrollments.index', compact('enrollments', 'courses', 'filters'));
     }
 
     /**
@@ -71,6 +83,7 @@ class EnrollmentController extends Controller
      */
     public function destroy(Enrollment $enrollment)
     {
+        $enrollment->load(['participant', 'course']);
         $enrollment->delete();
 
         return redirect()->route('enrollments.index')

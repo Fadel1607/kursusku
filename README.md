@@ -79,23 +79,31 @@ Platform pendaftaran kursus yang dikembangkan bertahap dari prototype PHP biasa 
 - Opsional: partial view `courses/_results`, live search jQuery Ajax dengan debounce 300 ms, Ajax pagination
 - Dashboard ringkasan: total course, course open, participant, enrollment
 
+### Milestone 14-15 - Authentication, Role Admin/Operator & Pendaftaran Publik
+- Login, logout, remember me, lupa password & reset password (`AuthController`)
+- Middleware role `admin` dan `operator` (`RoleMiddleware`)
+- Form pendaftaran publik tanpa login (`/daftar`) beserta upload foto participant
+
+### Milestone 16 (UAS Project Akhir) - Audit Log, Media & Detail Kursus, Export CSV/PDF & Advanced Analytics
+- **Audit Log Aktivitas Admin**: tabel `audit_logs`, model `AuditLog`, trait `Auditable` (`Course`, `Participant`, `Enrollment`), pencatatan otomatis aktivitas (`login`, `logout`, `reset_password`, `create`, `update`, `delete`, `export`) dan halaman `/audit-logs` khusus Admin dengan filter Action, Module, User, kata kunci, rentang tanggal, serta ringkasan log
+- **Upload Foto & Detail Setiap Kursus**: upload Cover, Icon, dan Video Singkat materi kursus (`CourseMedia`), edit deskripsi dan media pada `/courses/{course}/edit`, serta tampilan halaman detail lengkap di `/courses/{course}`
+- **Export CSV dan PDF**: `ExportController` dengan helper `CsvExporter` (UTF-8 BOM + delimiter `;`) dan `barryvdh/laravel-dompdf` untuk export Laporan Enrollment, Daftar Kursus, dan Audit Log sesuai filter aktif
+- **Advanced Analytics Dashboard + Grafik**: KPI utama dan analitik tambahan (Enrollment Bulan Ini, Course Paling Diminati, Rata-rata Enrollment/Course, Pemakaian Total Kuota, Estimasi Pendapatan), grafik interaktif Chart.js (`Enrollment per Course`, `Trend Enrollment`, `Okupansi Kursus`, `Status Kursus`, `Estimasi Pendapatan`), daftar `Course Hampir Penuh`, serta aktivitas admin terbaru
+
 ## Struktur Singkat
 
 ```
-app/Http/Controllers/   HomeController, CourseController, EnrollmentController, DashboardController
+app/Http/Controllers/   HomeController, AuthController, CourseController, ParticipantController, EnrollmentController, DashboardController, AuditLogController, ExportController, StaffController, ProfileController
 app/Http/Requests/      StoreCourseRequest, UpdateCourseRequest
-app/Models/             Course, Participant, Enrollment
-database/migrations/    courses, participants, enrollments
-database/seeders/       CourseSeeder, ParticipantSeeder, CourseDummySeeder
-resources/views/        layouts, partials, home, courses, enrollments
+app/Models/             User, Course, Participant, Enrollment, AuditLog, Auditable
+app/Support/            CsvExporter, CourseMedia, ParticipantPhoto
+database/migrations/    users, courses, participants, enrollments, audit_logs
+database/seeders/       CourseSeeder, ParticipantSeeder, CourseDummySeeder, UserSeeder
+resources/views/        layouts, partials, auth, home, dashboard, courses, enrollments, audit-logs, exports
 routes/web.php          daftar route
-evidence/               bukti praktikum (week-07 sampai week-13)
+evidence/               bukti praktikum (week-07 sampai week-16)
+tests/Feature/          pengujian fitur PHPUnit (termasuk UasProjectFeaturesTest)
 ```
-
-## Belum Dikerjakan
-
-- Update dan delete enrollment dari UI
-- Authentication
 
 ## Catatan
 

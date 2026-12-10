@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditLog;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,14 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
+            $user = Auth::user();
+            AuditLog::record(
+                'login',
+                "Login berhasil: {$user->name} ({$user->email})",
+                $user,
+                $user->id
+            );
+
             return redirect()->intended(route('dashboard'))
                 ->with('success', 'Login berhasil. Selamat datang!');
         }
@@ -42,6 +51,16 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        if (Auth::check()) {
+            $user = Auth::user();
+            AuditLog::record(
+                'logout',
+                "Logout dari sistem: {$user->name} ({$user->email})",
+                $user,
+                $user->id
+            );
+        }
+
         Auth::logout();
 
         $request->session()->invalidate();
@@ -103,6 +122,13 @@ class AuthController extends Controller
                 ])->save();
 
                 event(new PasswordReset($user));
+
+                AuditLog::record(
+                    'reset_password',
+                    "Reset password berhasil untuk {$user->name} ({$user->email})",
+                    $user,
+                    $user->id
+                );
             }
         );
 

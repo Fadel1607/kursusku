@@ -9,9 +9,23 @@
             <h1 class="h3 mb-1">Daftar Kursus</h1>
             <p class="text-muted mb-0">Data diambil dari MySQL melalui Eloquent.</p>
         </div>
-        <a href="{{ route('courses.create') }}" class="btn btn-primary">
-            + Tambah Kursus
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a id="export-courses-csv"
+               href="{{ route('courses.export.csv', request()->query()) }}"
+               data-base-url="{{ route('courses.export.csv') }}"
+               class="btn btn-outline-success">
+                Export CSV
+            </a>
+            <a id="export-courses-pdf"
+               href="{{ route('courses.export.pdf', request()->query()) }}"
+               data-base-url="{{ route('courses.export.pdf') }}"
+               class="btn btn-outline-danger">
+                Export PDF
+            </a>
+            <a href="{{ route('courses.create') }}" class="btn btn-primary">
+                + Tambah Kursus
+            </a>
+        </div>
     </div>
 
     {{-- Pesan sukses sudah ditampilkan oleh layouts/app.blade.php --}}
@@ -53,10 +67,24 @@ document.addEventListener('DOMContentLoaded', function () {
     var searchTimer;
     var baseUrl = "{{ route('courses.index') }}";
 
+    function syncExportLinks() {
+        var params = $.param({
+            q: $('#live-search').val() || '',
+            status: $('#status-filter').val() || ''
+        });
+        ['#export-courses-csv', '#export-courses-pdf'].forEach(function (selector) {
+            var $el = $(selector);
+            if ($el.length) {
+                $el.attr('href', $el.data('base-url') + '?' + params);
+            }
+        });
+    }
+
     function loadCourses(url) {
         var q = $('#live-search').val();
         var status = $('#status-filter').val();
 
+        syncExportLinks();
         $('#course-results').css('opacity', 0.5);
 
         $.get(url || baseUrl, { q: q, status: status, partial: 1 })

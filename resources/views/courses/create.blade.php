@@ -3,31 +3,34 @@
 @section('title', 'Tambah Kursus')
 
 @section('content')
-<div class="container py-4" style="max-width: 760px">
+<div class="container py-4" style="max-width: 820px">
     <h1 class="h3 mb-3">Tambah Kursus</h1>
 
     {{-- novalidate: matikan validasi browser supaya yang bekerja validasi server (Laravel) --}}
-    <form method="POST" action="{{ route('courses.store') }}" class="card card-body" novalidate>
+    <form method="POST" action="{{ route('courses.store') }}"
+          enctype="multipart/form-data" class="card card-body shadow-sm" novalidate>
         @csrf
 
-        <div class="mb-3">
-            <label for="code" class="form-label">Kode Kursus</label>
-            <input type="text" id="code" name="code"
-                   value="{{ old('code') }}"
-                   class="form-control @error('code') is-invalid @enderror">
-            @error('code')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <label for="code" class="form-label">Kode Kursus</label>
+                <input type="text" id="code" name="code"
+                       value="{{ old('code') }}"
+                       class="form-control @error('code') is-invalid @enderror">
+                @error('code')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
 
-        <div class="mb-3">
-            <label for="name" class="form-label">Nama Kursus</label>
-            <input type="text" id="name" name="name"
-                   value="{{ old('name') }}"
-                   class="form-control @error('name') is-invalid @enderror">
-            @error('name')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
+            <div class="col-md-8 mb-3">
+                <label for="name" class="form-label">Nama Kursus</label>
+                <input type="text" id="name" name="name"
+                       value="{{ old('name') }}"
+                       class="form-control @error('name') is-invalid @enderror">
+                @error('name')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
         </div>
 
         <div class="mb-3">
@@ -35,6 +38,38 @@
             <textarea id="description" name="description" rows="3"
                       class="form-control @error('description') is-invalid @enderror">{{ old('description') }}</textarea>
             @error('description')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label for="cover" class="form-label">Upload Cover Course</label>
+                <input type="file" id="cover" name="cover" accept="image/jpeg,image/png,image/webp"
+                       class="form-control @error('cover') is-invalid @enderror">
+                <div class="form-text">JPG, PNG, atau WEBP. Maksimal 5 MB.</div>
+                @error('cover')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label for="icon" class="form-label">Upload Icon Course</label>
+                <input type="file" id="icon" name="icon" accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                       class="form-control @error('icon') is-invalid @enderror">
+                <div class="form-text">JPG, PNG, WEBP, atau SVG. Maksimal 1 MB.</div>
+                @error('icon')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="video" class="form-label">Upload Video Singkat Materi (Opsional)</label>
+            <input type="file" id="video" name="video" accept="video/mp4,video/webm,video/ogg,video/quicktime"
+                   class="form-control @error('video') is-invalid @enderror">
+            <div class="form-text">Format MP4, WEBM, OGG, atau MOV. Maksimal 50 MB.</div>
+            @error('video')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
         </div>

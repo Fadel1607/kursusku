@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CourseMedia;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -16,7 +17,7 @@ class UpdateCourseRequest extends FormRequest
     {
         $course = $this->route('course');
 
-        return [
+        return array_merge([
             'code' => [
                 'required',
                 'string',
@@ -29,6 +30,11 @@ class UpdateCourseRequest extends FormRequest
             'quota' => ['required', 'integer', 'between:1,500'],
             'start_date' => ['required', 'date'],
             'status' => ['required', 'in:draft,open,closed'],
-        ];
+        ], CourseMedia::validationRules());
+    }
+
+    public function messages(): array
+    {
+        return CourseMedia::validationMessages();
     }
 }

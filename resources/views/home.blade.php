@@ -20,6 +20,14 @@
                 Daftar Kursus
             </a>
         </div>
+        <div class="col-lg-5 text-center">
+            <div class="card border-0 shadow-sm p-2 bg-white d-inline-block rounded-4">
+                <img src="{{ asset('images/profile-beranda.jpg') }}"
+                     alt="Foto Beranda KursusKu"
+                     class="img-fluid rounded-3"
+                     style="width: 300px; height: 300px; object-fit: cover;">
+            </div>
+        </div>
     </div>
 </section>
 

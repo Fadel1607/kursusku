@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Participant extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'name',
         'email',
@@ -36,5 +38,10 @@ class Participant extends Model
 
         // Default avatar
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=0D8ABC&color=fff';
+    }
+
+    protected function auditLabel(): string
+    {
+        return "{$this->name} ({$this->email})";
     }
 }

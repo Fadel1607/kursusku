@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CourseMedia;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreCourseRequest extends FormRequest
@@ -13,7 +14,7 @@ class StoreCourseRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        return array_merge([
             'code' => ['required', 'string', 'max:20', 'unique:courses,code'],
             'name' => ['required', 'string', 'min:3', 'max:120'],
             'description' => ['nullable', 'string', 'max:2000'],
@@ -21,6 +22,11 @@ class StoreCourseRequest extends FormRequest
             'quota' => ['required', 'integer', 'between:1,500'],
             'start_date' => ['required', 'date'],
             'status' => ['required', 'in:draft,open,closed'],
-        ];
+        ], CourseMedia::validationRules());
+    }
+
+    public function messages(): array
+    {
+        return CourseMedia::validationMessages();
     }
 }
